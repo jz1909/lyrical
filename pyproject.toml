@@ -1,0 +1,49 @@
+[project]
+name = "lyrical"
+version = "0.1.0"
+description = "Turn a Mandarin (Traditional script) song + lyrics into a karaoke video with per-character timing, pinyin, gloss and translation."
+readme = "README.md"
+authors = [
+    { name = "jz1909", email = "jsh27335@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "docker>=7.2.0",
+    "pydantic>=2.14.4",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+lyrical = "lyrical:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F = pyflakes+pycodestyle basics, I = import sorting, UP = modern syntax,
+# B = common bug patterns, SIM = simplifications, RUF = ruff-specific (incl. ambiguous-unicode checks).
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# RUF001-003 flag "confusable" unicode characters. We intentionally write CJK text
+# and full-width punctuation (，。「」) in code and tests, so silence them.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "standard"
+pythonVersion = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]

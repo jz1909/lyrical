@@ -23,7 +23,6 @@ class Char(BaseModel):
         return self
 
 
-
 class Line(BaseModel):
     text: str
     chars: list[Char] = Field(min_length=1)

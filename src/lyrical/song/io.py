@@ -1,6 +1,6 @@
-
 import json
 from pathlib import Path
+
 from lyrical.song.model import SongDocument
 
 SUPPORTED_VERSION = "1"

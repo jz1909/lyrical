@@ -10,3 +10,8 @@ wheels/
 .venv
 
 .claude/
+data/
+.env
+*.mp4
+.pytest_cache/
+.ruff_cache/

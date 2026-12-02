@@ -1,24 +1,23 @@
-from model import SongDocument
 
-def load(path:Path) -> SongDocument:
+import json
+from pathlib import Path
+from lyrical.song.model import SongDocument
 
-    with open(path, "r", encoding="utf-8") as file:
+SUPPORTED_VERSION = "1"
 
-        data = json.load(file)
 
-        if data.get("schema_version") != 1:
-            raise ValueError("Schema version misalignment")
+def load(path: Path) -> SongDocument:
+    data = json.loads(path.read_text(encoding="utf-8"))
 
-        return SognDocument.model_validate_json(text)
+    version = data.get("schema_version")
+    if version != SUPPORTED_VERSION:
+        raise ValueError(
+            f"{path}: schema_version {version!r} is not supported (expected {SUPPORTED_VERSION!r})"
+        )
+
+    return SongDocument.model_validate(data)
 
 
 def save(doc: SongDocument, path: Path) -> None:
-    
-    text = doc.model_dump_json(ensure_ascii=False)
-    Path(path).write_text(text, encoding='utf-8')
-
-
-
-
-
-
+    text = doc.model_dump_json(indent=2, ensure_ascii=False)
+    path.write_text(text + "\n", encoding="utf-8")

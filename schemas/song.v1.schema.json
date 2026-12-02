@@ -1,0 +1,241 @@
+{
+  "$defs": {
+    "Audio": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "duration_s": {
+          "exclusiveMinimum": 0,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "sample_rate": {
+          "exclusiveMinimum": 0,
+          "title": "Sample Rate",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "duration_s",
+        "sample_rate"
+      ],
+      "title": "Audio",
+      "type": "object"
+    },
+    "Char": {
+      "properties": {
+        "c": {
+          "minLength": 1,
+          "title": "C",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "han",
+            "latin",
+            "digit",
+            "punct"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pinyin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pinyin"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        }
+      },
+      "required": [
+        "c",
+        "kind"
+      ],
+      "title": "Char",
+      "type": "object"
+    },
+    "Line": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "chars": {
+          "items": {
+            "$ref": "#/$defs/Char"
+          },
+          "minItems": 1,
+          "title": "Chars",
+          "type": "array"
+        },
+        "translation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Translation"
+        }
+      },
+      "required": [
+        "text",
+        "chars"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "Provenance": {
+      "properties": {
+        "ingest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StageRun"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "enrich": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StageRun"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StageRun"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Provenance",
+      "type": "object"
+    },
+    "StageRun": {
+      "properties": {
+        "tool_version": {
+          "title": "Tool Version",
+          "type": "string"
+        },
+        "ran_at": {
+          "format": "date-time",
+          "title": "Ran At",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "tool_version",
+        "ran_at"
+      ],
+      "title": "StageRun",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "audio": {
+      "$ref": "#/$defs/Audio"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance",
+      "default": {
+        "ingest": null,
+        "enrich": null,
+        "align": null
+      }
+    }
+  },
+  "required": [
+    "audio",
+    "lines"
+  ],
+  "title": "SongDocument",
+  "type": "object"
+}

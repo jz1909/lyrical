@@ -1,11 +1,19 @@
+from pathlib import Path
+from typing import Annotated
+
 import typer
+
+from lyrical.ingest.run import run_ingest
 
 app = typer.Typer(no_args_is_help=True)
 
 
 @app.command()
-def ingest():
-    print("Not implemented yet")
+def ingest(
+    audio: Path, lyrics: Path, output: Annotated[Path, typer.Option("-o", "--output")]
+) -> None:
+    doc = run_ingest(audio, lyrics, output)
+    print(f"Wrote {output} ({len(doc.lines)} lines)")
 
 
 @app.command()

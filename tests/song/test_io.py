@@ -13,17 +13,17 @@ def test_round_trip(doc: SongDocument, tmp_path: Path) -> None:
     assert load(path) == doc
 
 
-def test_traditional_script_stays_intact(doc: SongDocument, tmp_path: Path) -> None:
-    """Hard rule 2: Traditional characters must survive save/load byte for byte."""
+def test_simplified_script_stays_intact(doc: SongDocument, tmp_path: Path) -> None:
+    """Hard rule 2: Simplified characters must survive save/load byte for byte."""
     path = tmp_path / "song.json"
     save(doc, path)
 
     raw = path.read_text(encoding="utf-8")
-    assert "我們還是" in raw  # written as real characters, not \\u escapes
-    assert "们" not in raw and "还" not in raw  # no Simplified forms crept in
+    assert "我们还是" in raw  # written as real characters, not \\u escapes
+    assert "們" not in raw and "還" not in raw  # no Traditional forms crept in
 
     loaded = load(path)
-    assert loaded.lines[0].text.encode("utf-8") == "我們還是".encode()
+    assert loaded.lines[0].text.encode("utf-8") == "我们还是".encode()
 
 
 def test_unknown_schema_version_rejected(doc: SongDocument, tmp_path: Path) -> None:

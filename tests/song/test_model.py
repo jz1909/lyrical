@@ -9,7 +9,7 @@ def han(c: str) -> Char:
 
 
 def test_valid_doc(doc: SongDocument) -> None:
-    assert doc.lines[0].text == "我們還是"
+    assert doc.lines[0].text == "我们还是"
 
 
 def test_line_start_end_are_derived(doc: SongDocument) -> None:
@@ -18,7 +18,7 @@ def test_line_start_end_are_derived(doc: SongDocument) -> None:
 
 
 def test_line_start_end_none_before_align() -> None:
-    line = Line(text="我們", chars=[han("我"), han("們")])
+    line = Line(text="我们", chars=[han("我"), han("们")])
     assert line.start is None and line.end is None
 
 
@@ -28,7 +28,7 @@ def test_spaces_in_text_are_ignored() -> None:
 
 def test_han_char_must_be_single() -> None:
     with pytest.raises(ValidationError, match="exactly one character"):
-        han("我們")
+        han("我们")
 
 
 def test_start_after_end_rejected() -> None:
@@ -43,7 +43,7 @@ def test_confidence_out_of_range_rejected() -> None:
 
 def test_chars_must_match_text() -> None:
     with pytest.raises(ValidationError, match="don't match line text"):
-        Line(text="我們", chars=[han("我"), han("门")])
+        Line(text="我们", chars=[han("我"), han("门")])
 
 
 def test_time_past_audio_end_rejected(doc: SongDocument) -> None:

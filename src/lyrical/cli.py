@@ -2,8 +2,14 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from dotenv import load_dotenv
+from openai import OpenAI
 
+from lyrical.enrich.run import run_enrich
 from lyrical.ingest.run import run_ingest
+
+DEFAULT_MODEL = "gpt-5.4-2026-03-05"
+
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -17,8 +23,10 @@ def ingest(
 
 
 @app.command()
-def enrich():
-    print("Not implemented yet")
+def enrich(path: Path, model: Annotated[str, typer.Option("--model")] = DEFAULT_MODEL) -> None:
+    client = OpenAI()
+    song_doc = run_enrich(path, client, model)
+    print(f"Enriched {path} ({len(song_doc.lines)} lines, {model})")
 
 
 @app.command()
@@ -37,6 +45,7 @@ def render():
 
 
 def main() -> None:
+    load_dotenv()
     app()
 
 

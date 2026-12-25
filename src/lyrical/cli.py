@@ -7,6 +7,7 @@ from openai import OpenAI
 
 from lyrical.enrich.run import run_enrich
 from lyrical.ingest.run import run_ingest
+from lyrical.preview.run import run_preview
 
 DEFAULT_MODEL = "gpt-5.4-2026-03-05"
 
@@ -45,8 +46,9 @@ def align(
 
 
 @app.command()
-def preview():
-    print("Not implemented yet")
+def preview(song: Path, image: Annotated[Path | None, typer.Option("--image")] = None) -> None:
+    ass_path = run_preview(song, image)
+    print(f"Wrote {ass_path}")
 
 
 @app.command()

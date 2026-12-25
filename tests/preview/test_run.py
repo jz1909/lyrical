@@ -2,9 +2,10 @@ from pathlib import Path
 
 import pytest
 
+from lyrical.background import plain_background
 from lyrical.ingest.lyrics import split_line
 from lyrical.preview import run
-from lyrical.preview.run import mpv_command, plain_background, run_preview
+from lyrical.preview.run import mpv_command, run_preview
 from lyrical.song.io import save
 from lyrical.song.model import Audio, Line, SongDocument
 

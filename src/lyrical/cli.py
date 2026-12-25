@@ -8,6 +8,7 @@ from openai import OpenAI
 from lyrical.enrich.run import run_enrich
 from lyrical.ingest.run import run_ingest
 from lyrical.preview.run import run_preview
+from lyrical.render.run import run_render
 
 DEFAULT_MODEL = "gpt-5.4-2026-03-05"
 
@@ -65,8 +66,31 @@ def plot(
 
 
 @app.command()
-def render():
-    print("Not implemented yet")
+def render(
+    song: Path,
+    output: Annotated[Path, typer.Option("-o", "--output")],
+    image: Annotated[Path | None, typer.Option("--image")] = None,
+) -> None:
+    print(f"Wrote {run_render(song, output, image)}")
+
+
+@app.command()
+def run(
+    audio: Path,
+    lyrics: Path,
+    output: Annotated[Path, typer.Option("-o", "--output")],
+    image: Annotated[Path | None, typer.Option("--image")] = None,
+    model: Annotated[str, typer.Option("--model")] = DEFAULT_MODEL,
+    device: Annotated[str | None, typer.Option("--device")] = None,
+    cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
+) -> None:
+    import torch
+
+    from lyrical.pipeline import run_pipeline
+
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    video = run_pipeline(audio, lyrics, output, OpenAI(), model, cache_dir, device, image)
+    print(f"Wrote {video}")
 
 
 def main() -> None:

@@ -30,8 +30,18 @@ def enrich(path: Path, model: Annotated[str, typer.Option("--model")] = DEFAULT_
 
 
 @app.command()
-def align():
-    print("Not implemented yet")
+def align(
+    song: Path,
+    device: Annotated[str | None, typer.Option("--device")] = None,
+    cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
+) -> None:
+    import torch
+
+    from lyrical.align.run import run_align
+
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    doc = run_align(song, cache_dir, device)
+    print(f"Aligned {song} ({len(doc.lines)} lines, {device})")
 
 
 @app.command()

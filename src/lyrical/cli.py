@@ -52,6 +52,19 @@ def preview(song: Path, image: Annotated[Path | None, typer.Option("--image")] =
 
 
 @app.command()
+def plot(
+    song: Path,
+    start: Annotated[float, typer.Option("--start")],
+    end: Annotated[float, typer.Option("--end")],
+    output: Annotated[Path, typer.Option("-o", "--output")],
+    cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
+) -> None:
+    from lyrical.preview.plot import plot_alignment
+
+    print(f"Wrote {plot_alignment(song, cache_dir, start, end, output)}")
+
+
+@app.command()
 def render():
     print("Not implemented yet")
 

@@ -1,9 +1,10 @@
+<p align="center">
+  <img src="artifacts/lyrical-banner.png" alt="lyrical: Mandarin karaoke, timed character by character" width="100%">
+</p>
+
 # lyrical
 
 **Turn a Mandarin song and its lyrics into a karaoke video, timed character by character.**
-
-<!-- Replace with your screenshot or GIF -->
-![lyrical demo](docs/demo.png)
 
 Give lyrical an MP3 you own and a lyrics file. It produces an MP4 where every Chinese character lights up exactly when it is sung, with pinyin above and an English translation below:
 

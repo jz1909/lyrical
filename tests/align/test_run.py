@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from lyrical.align import run
+from lyrical.align import core, run
 from lyrical.align.run import run_align
 from lyrical.audio import hash_audio_file
 from lyrical.ingest.lyrics import split_line
@@ -55,7 +55,7 @@ def test_run_align(song: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(run, "separate_vocals", fake_separate)
     monkeypatch.setattr(run, "load_model", lambda device: None)
-    monkeypatch.setattr(run, "compute_emissions", fake_emissions)
+    monkeypatch.setattr(core, "compute_emissions", fake_emissions)
 
     doc = run_align(song, tmp_path / "cache", "cpu")
 

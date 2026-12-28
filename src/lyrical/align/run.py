@@ -5,17 +5,9 @@ from pathlib import Path
 import torch
 
 from lyrical.align.audio import decode_audio
-from lyrical.align.emissions import (
-    SAMPLE_RATE,
-    SAMPLES_PER_FRAME,
-    compute_emissions,
-    labels,
-    load_model,
-)
+from lyrical.align.core import align_chars
+from lyrical.align.emissions import SAMPLE_RATE, load_model
 from lyrical.align.separate import MODEL_NAME, separate_vocals
-from lyrical.align.spans import char_timings
-from lyrical.align.tokens import tokenize
-from lyrical.align.viterbi import viterbi
 from lyrical.song.io import load, save
 from lyrical.song.model import SongDocument, StageRun
 
@@ -27,11 +19,8 @@ def run_align(song_path: Path, cache_dir: Path, device: str) -> SongDocument:
     vocals_path = separate_vocals(audio_path, cache_dir / doc.audio.sha256 / "vocals.wav", device)
     waveform = torch.from_numpy(decode_audio(vocals_path, SAMPLE_RATE, 1))
 
-    emissions = compute_emissions(load_model(device), waveform, device).tolist()
     chars = [ch for line in doc.lines for ch in line.chars]
-    tokens, owners = tokenize(chars, labels())
-    path = viterbi(emissions, tokens)
-    timings = char_timings(path, owners, tokens, emissions, SAMPLES_PER_FRAME / SAMPLE_RATE)
+    timings = align_chars(load_model(device), waveform, chars, device)
 
     for ch, timing in zip(chars, timings, strict=True):
         ch.start = timing.start

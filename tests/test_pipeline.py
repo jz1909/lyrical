@@ -8,6 +8,7 @@ import pytest
 import torch
 from openai import OpenAI
 
+from lyrical.align import core
 from lyrical.align import run as align_run
 from lyrical.pipeline import run_pipeline
 from lyrical.song.io import load
@@ -45,7 +46,7 @@ def test_run_pipeline_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         align_run, "separate_vocals", lambda audio_path, vocals_path, device: audio_path
     )
     monkeypatch.setattr(align_run, "load_model", lambda device: None)
-    monkeypatch.setattr(align_run, "compute_emissions", fake_emissions)
+    monkeypatch.setattr(core, "compute_emissions", fake_emissions)
 
     out_dir = tmp_path / "out"
     video = run_pipeline(

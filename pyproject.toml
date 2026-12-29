@@ -51,12 +51,12 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.pyright]
-include = ["src", "tests", "evals"]
-extraPaths = ["evals"]
+include = ["src", "tests", "evals", "train"]
+extraPaths = ["evals", "train"]
 typeCheckingMode = "standard"
 pythonVersion = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["evals"]
+pythonpath = ["evals", "train"]
 addopts = ["--import-mode=importlib"]

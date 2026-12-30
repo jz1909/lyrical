@@ -74,16 +74,22 @@ def extend_ends(
         return []
 
     threshold = median(energy_db) + quiet_db
+    next_starts = [t.start for t in timings[1:]] + [math.inf]
     limits = [round(t.start / frame_s) for t in timings[1:]] + [len(energy_db)]
 
     result = []
-    for timing, limit in zip(timings, limits, strict=True):
+    for timing, limit, next_start in zip(timings, limits, next_starts, strict=True):
         end_frame = limit
         for i in range(round(timing.end / frame_s), limit):
             if energy_db[i] < threshold:
                 end_frame = i
                 break
 
-        result.append(replace(timing, end=end_frame * frame_s))
+        result.append(replace(timing, end=min(end_frame * frame_s, next_start)))
 
     return result
+
+
+def shift_starts(timings: list[CharTiming], shift_s: float) -> list[CharTiming]:
+
+    return [replace(t, start=max(0.0, t.start - shift_s)) for t in timings]

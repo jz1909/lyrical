@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from lyrical.align.spans import CharTiming, char_timings, extend_ends
+from lyrical.align.spans import CharTiming, char_timings, extend_ends, shift_starts
 
 IDS = {"w": 1, "o": 2, "m": 3, "e": 4, "n": 5}
 BLANK = 0
@@ -129,3 +129,39 @@ def test_starts_and_confidence_never_change() -> None:
 def test_extend_ends_of_nothing_is_nothing() -> None:
 
     assert extend_ends([], [], F, -30.0) == []
+
+
+def test_shift_starts_moves_only_starts_earlier() -> None:
+
+    timings = [CharTiming(0.5, 0.6, 0.9), CharTiming(1.0, 1.2, 0.7)]
+    shifted = shift_starts(timings, 0.03)
+
+    assert [t.start for t in shifted] == pytest.approx([0.47, 0.97])
+    assert [(t.end, t.confidence) for t in shifted] == [(0.6, 0.9), (1.2, 0.7)]
+
+
+def test_shift_starts_never_goes_below_zero() -> None:
+
+    assert shift_starts([CharTiming(0.01, 0.1, 0.9)], 0.03) == [CharTiming(0.0, 0.1, 0.9)]
+
+
+def test_shift_starts_of_nothing_is_nothing() -> None:
+
+    assert shift_starts([], 0.03) == []
+
+
+def test_shifted_starts_become_the_previous_ends() -> None:
+
+    timings = shift_starts([frame_times(0, 2), frame_times(6, 8)], 0.04)
+
+    assert_ends(extend_ends(timings, [LOUD] * 10, F, -30.0), [4, 10])
+    assert timings[1].start == pytest.approx(4 * F)
+
+
+def test_off_grid_start_never_overlaps_the_previous_end() -> None:
+
+    timings = shift_starts([frame_times(0, 2), frame_times(9, 11)], 0.03)
+    result = extend_ends(timings, [LOUD] * 20, F, -30.0)
+
+    assert result[0].end == pytest.approx(result[1].start)
+    assert result[1].start == pytest.approx(0.15)

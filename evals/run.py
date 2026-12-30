@@ -8,6 +8,7 @@ import torch
 import typer
 from m4singer_clip import GOLD_SINGERS, EvalClip, all_singers, load_clips
 from metric import ClipErrors, Scores, clip_errors, summarize
+from model import load_checkpoint
 
 from lyrical.align.audio import decode_audio
 from lyrical.align.core import align_chars
@@ -65,6 +66,7 @@ def main(
     all_: Annotated[bool, typer.Option("--all")] = False,
     device: str = "cuda",
     limit: int | None = None,
+    checkpoint: Path | None = None,
 ) -> None:
 
     if all_ and singers:
@@ -72,12 +74,13 @@ def main(
 
     chosen = all_singers(dataset_dir) if all_ else set(singers or GOLD_SINGERS)
     clips = load_clips(dataset_dir, chosen)[:limit]
-    model = load_model(device)
+    model = load_checkpoint(checkpoint, device) if checkpoint else load_model(device)
     scores, _ = run_eval(model, clips, device)
 
     params = {
         "dataset": "m4singer",
         "model": "MMS_FA",
+        "checkpoint": str(checkpoint) if checkpoint else None,
         "singers": sorted(chosen),
         "clips": len(clips),
         "device": device,

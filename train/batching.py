@@ -14,6 +14,15 @@ class Batch:
     targets: torch.Tensor
     target_lengths: torch.Tensor
 
+    def to(self, device: str) -> "Batch":
+
+        return Batch(
+            self.waveforms.to(device),
+            self.wave_lengths.to(device),
+            self.targets.to(device),
+            self.target_lengths.to(device),
+        )
+
 
 def make_batches(items: list[Item], max_seconds: float, seed: int) -> list[list[int]]:
 

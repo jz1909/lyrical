@@ -11,7 +11,7 @@ from metric import ClipErrors, Scores, clip_errors, summarize
 
 from lyrical.align.audio import decode_audio
 from lyrical.align.core import align_chars
-from lyrical.align.emissions import SAMPLE_RATE, load_model
+from lyrical.align.emissions import SAMPLE_RATE, load_checkpoint, load_model
 from lyrical.enrich.pinyin import add_pinyin
 from lyrical.ingest.lyrics import split_line
 from lyrical.song.model import Char, Line
@@ -65,6 +65,7 @@ def main(
     all_: Annotated[bool, typer.Option("--all")] = False,
     device: str = "cuda",
     limit: int | None = None,
+    checkpoint: Path | None = None,
 ) -> None:
 
     if all_ and singers:
@@ -72,12 +73,13 @@ def main(
 
     chosen = all_singers(dataset_dir) if all_ else set(singers or GOLD_SINGERS)
     clips = load_clips(dataset_dir, chosen)[:limit]
-    model = load_model(device)
+    model = load_checkpoint(checkpoint, device) if checkpoint else load_model(device)
     scores, _ = run_eval(model, clips, device)
 
     params = {
         "dataset": "m4singer",
         "model": "MMS_FA",
+        "checkpoint": str(checkpoint) if checkpoint else None,
         "singers": sorted(chosen),
         "clips": len(clips),
         "device": device,

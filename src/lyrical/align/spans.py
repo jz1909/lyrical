@@ -1,5 +1,6 @@
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from statistics import median
 
 
 @dataclass(frozen=True)
@@ -61,5 +62,28 @@ def char_timings(
         start=curr_start_s, end=curr_end_s, confidence=prev_char_confidence_mean
     )
     result.append(last_chartiming)
+
+    return result
+
+
+def extend_ends(
+    timings: list[CharTiming], energy_db: list[float], frame_s: float, quiet_db: float
+) -> list[CharTiming]:
+
+    if not timings:
+        return []
+
+    threshold = median(energy_db) + quiet_db
+    limits = [round(t.start / frame_s) for t in timings[1:]] + [len(energy_db)]
+
+    result = []
+    for timing, limit in zip(timings, limits, strict=True):
+        end_frame = limit
+        for i in range(round(timing.end / frame_s), limit):
+            if energy_db[i] < threshold:
+                end_frame = i
+                break
+
+        result.append(replace(timing, end=end_frame * frame_s))
 
     return result

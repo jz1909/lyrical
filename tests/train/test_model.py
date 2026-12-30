@@ -5,6 +5,8 @@ import pytest
 import torch
 from torchaudio.models import Wav2Vec2Model, wav2vec2_model
 
+from lyrical.align import emissions
+
 CONV_LAYERS = [(16, 10, 5)] + [(16, 3, 2)] * 4 + [(16, 2, 2)] * 2
 
 
@@ -89,12 +91,12 @@ def test_checkpoint_round_trip_loads_weights_into_wrapper_for_eval(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
 
-    monkeypatch.setattr(model, "load_model", lambda device: FakeWrapper())
+    monkeypatch.setattr(emissions, "load_model", lambda device: FakeWrapper())
     trained = tiny_wav2vec2()
     path = tmp_path / "runs" / "1h" / "last.pt"
     model.save_checkpoint(trained, path)
 
-    wrapper = model.load_checkpoint(path, "cpu")
+    wrapper = emissions.load_checkpoint(path, "cpu")
 
     assert not wrapper.training
     assert isinstance(wrapper.model, Wav2Vec2Model)

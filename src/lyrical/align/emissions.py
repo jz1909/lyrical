@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import torch
+from torchaudio.models import Wav2Vec2Model
 from torchaudio.pipelines import MMS_FA
 
 SAMPLE_RATE = int(MMS_FA.sample_rate)
@@ -10,6 +13,14 @@ CONTEXT_S = 2
 def load_model(device: str) -> torch.nn.Module:
 
     return MMS_FA.get_model(with_star=False).to(device).eval()
+
+
+def load_checkpoint(path: Path, device: str) -> torch.nn.Module:
+
+    wrapper = load_model(device)
+    assert isinstance(wrapper.model, Wav2Vec2Model)
+    wrapper.model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
+    return wrapper.eval()
 
 
 def labels() -> dict[str, int]:

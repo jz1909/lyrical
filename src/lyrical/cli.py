@@ -36,13 +36,14 @@ def align(
     song: Path,
     device: Annotated[str | None, typer.Option("--device")] = None,
     cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
+    checkpoint: Annotated[Path | None, typer.Option("--checkpoint")] = None,
 ) -> None:
     import torch
 
     from lyrical.align.run import run_align
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    doc = run_align(song, cache_dir, device)
+    doc = run_align(song, cache_dir, device, checkpoint)
     print(f"Aligned {song} ({len(doc.lines)} lines, {device})")
 
 
@@ -83,13 +84,16 @@ def run(
     model: Annotated[str, typer.Option("--model")] = DEFAULT_MODEL,
     device: Annotated[str | None, typer.Option("--device")] = None,
     cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
+    checkpoint: Annotated[Path | None, typer.Option("--checkpoint")] = None,
 ) -> None:
     import torch
 
     from lyrical.pipeline import run_pipeline
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    video = run_pipeline(audio, lyrics, output, OpenAI(), model, cache_dir, device, image)
+    video = run_pipeline(
+        audio, lyrics, output, OpenAI(), model, cache_dir, device, image, checkpoint
+    )
     print(f"Wrote {video}")
 
 

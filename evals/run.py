@@ -8,11 +8,10 @@ import torch
 import typer
 from m4singer_clip import GOLD_SINGERS, EvalClip, all_singers, load_clips
 from metric import ClipErrors, Scores, clip_errors, summarize
-from model import load_checkpoint
 
 from lyrical.align.audio import decode_audio
 from lyrical.align.core import align_chars
-from lyrical.align.emissions import SAMPLE_RATE, load_model
+from lyrical.align.emissions import SAMPLE_RATE, load_checkpoint, load_model
 from lyrical.enrich.pinyin import add_pinyin
 from lyrical.ingest.lyrics import split_line
 from lyrical.song.model import Char, Line

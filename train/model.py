@@ -48,12 +48,3 @@ def save_checkpoint(model: Wav2Vec2Model, path: Path) -> None:
 
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), path)
-
-
-def load_checkpoint(path: Path, device: str) -> torch.nn.Module:
-
-    model_wrapper = load_model(device)
-    assert isinstance(model_wrapper.model, Wav2Vec2Model)
-    model_wrapper.model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
-
-    return model_wrapper.eval()

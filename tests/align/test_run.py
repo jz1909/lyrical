@@ -71,7 +71,30 @@ def test_run_align(song: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert doc.provenance.align.params == {
         "separator": "htdemucs",
         "aligner": "MMS_FA",
+        "checkpoint": None,
         "device": "cpu",
     }
     assert doc.provenance.ingest is not None
     assert load(song) == doc
+
+
+def test_run_align_uses_and_records_the_checkpoint(
+    song: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+
+    loaded = []
+    monkeypatch.setattr(run, "separate_vocals", lambda audio_path, vocals_path, device: audio_path)
+    monkeypatch.setattr(run, "load_model", lambda device: loaded.append("pretrained"))
+    monkeypatch.setattr(run, "load_checkpoint", lambda path, device: loaded.append(path))
+    monkeypatch.setattr(
+        core,
+        "compute_emissions",
+        lambda model, waveform, device: torch.zeros((waveform.shape[1] - 400) // 320 + 1, 28),
+    )
+    checkpoint = tmp_path / "runs" / "all" / "last.pt"
+
+    doc = run_align(song, tmp_path / "cache", "cpu", checkpoint)
+
+    assert loaded == [checkpoint]
+    assert doc.provenance.align is not None
+    assert doc.provenance.align.params["checkpoint"] == str(checkpoint)

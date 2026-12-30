@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from lyrical.align.spans import CharTiming, char_timings
+from lyrical.align.spans import CharTiming, char_timings, extend_ends
 
 IDS = {"w": 1, "o": 2, "m": 3, "e": 4, "n": 5}
 BLANK = 0
@@ -53,3 +53,79 @@ def test_chars_touching_with_no_gap() -> None:
     timings = char_timings(path, [0, 1], tokens, grid(path, tokens, probs), 0.5)
     assert_timings(timings, [(0.0, 1.0, 1.0), (1.0, 1.5, 0.5)])
     assert timings[0].end == timings[1].start
+
+
+F = 0.02
+LOUD = -20.0
+QUIET = -80.0
+
+
+def frame_times(start: int, end: int, confidence: float = 0.9) -> CharTiming:
+
+    return CharTiming(start * F, end * F, confidence)
+
+
+def assert_ends(actual: list[CharTiming], expected_end_frames: list[int]) -> None:
+
+    assert [t.end for t in actual] == pytest.approx([f * F for f in expected_end_frames])
+
+
+def test_held_note_runs_to_the_next_start() -> None:
+
+    timings = [frame_times(0, 2), frame_times(6, 8)]
+    energy = [LOUD] * 10
+
+    assert_ends(extend_ends(timings, energy, F, -30.0), [6, 10])
+
+
+def test_end_stops_at_the_first_quiet_frame_before_a_pause() -> None:
+
+    timings = [frame_times(0, 2), frame_times(8, 9)]
+    energy = [LOUD] * 4 + [QUIET] * 4 + [LOUD] * 2
+
+    assert_ends(extend_ends(timings, energy, F, -30.0), [4, 10])
+
+
+def test_last_char_extends_until_the_vocals_go_quiet() -> None:
+
+    timings = [frame_times(0, 2)]
+    energy = [LOUD] * 6 + [QUIET] * 2 + [LOUD] * 2
+
+    assert_ends(extend_ends(timings, energy, F, -30.0), [6])
+
+
+def test_quiet_right_after_the_letters_keeps_the_end() -> None:
+
+    timings = [frame_times(0, 2), frame_times(5, 6)]
+    energy = [LOUD, LOUD, QUIET, QUIET, QUIET, LOUD, LOUD]
+
+    assert_ends(extend_ends(timings, energy, F, -30.0), [2, 7])
+
+
+def test_threshold_is_relative_to_the_median() -> None:
+
+    timings = [frame_times(0, 1)]
+    energy = [-20.0, -20.0, -45.0, -20.0, -5.0]
+
+    assert_ends(extend_ends(timings, energy, F, -30.0), [5])
+    assert_ends(extend_ends(timings, energy, F, -20.0), [2])
+
+
+def test_frame_numbers_survive_float_rounding() -> None:
+
+    timings = [frame_times(0, 2), frame_times(29, 30)]
+
+    assert_ends(extend_ends(timings, [LOUD] * 31, F, -30.0), [29, 31])
+
+
+def test_starts_and_confidence_never_change() -> None:
+
+    timings = [frame_times(0, 2, 0.9), frame_times(6, 8, 0.7)]
+    result = extend_ends(timings, [LOUD] * 10, F, -30.0)
+
+    assert [(t.start, t.confidence) for t in result] == [(t.start, t.confidence) for t in timings]
+
+
+def test_extend_ends_of_nothing_is_nothing() -> None:
+
+    assert extend_ends([], [], F, -30.0) == []

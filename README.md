@@ -28,6 +28,10 @@ Pass `--instrumental` and the video uses the song with the vocals removed, so yo
      https://github.com/user-attachments/assets/... URL on the line below, on its own. -->
 TODO-demo-video-url
 
+https://github.com/user-attachments/assets/d8565b75-eebf-40f0-90e4-de514325952c
+https://github.com/user-attachments/assets/75b7e69f-82eb-47ef-9548-2384499cfdea
+https://github.com/user-attachments/assets/421ba20f-9cfe-4d7e-9923-98bd632c7778
+
 ## How it works
 
 ```

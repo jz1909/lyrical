@@ -24,13 +24,22 @@ Pass `--instrumental` and the video uses the song with the vocals removed, so yo
 
 ## Demo
 
-<!-- Drag the MP4 into GitHub's README editor and paste the generated
-     https://github.com/user-attachments/assets/... URL on the line below, on its own. -->
-TODO-demo-video-url
-
-https://github.com/user-attachments/assets/d8565b75-eebf-40f0-90e4-de514325952c
-https://github.com/user-attachments/assets/75b7e69f-82eb-47ef-9548-2384499cfdea
-https://github.com/user-attachments/assets/421ba20f-9cfe-4d7e-9923-98bd632c7778
+<table>
+  <tr>
+    <td width="50%"><video src="https://github.com/user-attachments/assets/d8565b75-eebf-40f0-90e4-de514325952c" controls width="100%"></video></td>
+    <td width="50%"><video src="https://github.com/user-attachments/assets/75b7e69f-82eb-47ef-9548-2384499cfdea" controls width="100%"></video></td>
+  </tr>
+  <tr>
+    <td align="center"><b>KTV version</b> (instrumental, for singing along)</td>
+    <td align="center"><b>With vocals</b> (same clip, to check the timing against the singer)</td>
+  </tr>
+  <tr>
+    <td colspan="2"><video src="https://github.com/user-attachments/assets/421ba20f-9cfe-4d7e-9923-98bd632c7778" controls width="100%"></video></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>More variation in note length</b>: quick syllables next to long held notes, to show how closely each character's start and end follow the singing</td>
+  </tr>
+</table>
 
 ## How it works
 

@@ -7,9 +7,10 @@ import torch
 from lyrical.align.audio import decode_audio
 from lyrical.align.core import align_chars
 from lyrical.align.emissions import SAMPLE_RATE, load_checkpoint, load_model
-from lyrical.align.separate import MODEL_NAME, separate_vocals
+from lyrical.align.separate import MODEL_NAME, separate_stems
 from lyrical.song.io import load, save
 from lyrical.song.model import SongDocument, StageRun
+from lyrical.stems import stem_paths
 
 
 def run_align(
@@ -18,7 +19,7 @@ def run_align(
 
     doc = load(song_path)
     audio_path = song_path.parent / doc.audio.path
-    vocals_path = separate_vocals(audio_path, cache_dir / doc.audio.sha256 / "vocals.wav", device)
+    vocals_path, _ = separate_stems(audio_path, *stem_paths(cache_dir, doc.audio.sha256), device)
     waveform = torch.from_numpy(decode_audio(vocals_path, SAMPLE_RATE, 1))
 
     chars = [ch for line in doc.lines for ch in line.chars]

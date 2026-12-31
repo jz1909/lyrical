@@ -71,8 +71,10 @@ def render(
     song: Path,
     output: Annotated[Path, typer.Option("-o", "--output")],
     image: Annotated[Path | None, typer.Option("--image")] = None,
+    instrumental: Annotated[bool, typer.Option("--instrumental")] = False,
+    cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
 ) -> None:
-    print(f"Wrote {run_render(song, output, image)}")
+    print(f"Wrote {run_render(song, output, image, instrumental, cache_dir)}")
 
 
 @app.command()
@@ -85,6 +87,7 @@ def run(
     device: Annotated[str | None, typer.Option("--device")] = None,
     cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path("data/cache"),
     checkpoint: Annotated[Path | None, typer.Option("--checkpoint")] = None,
+    instrumental: Annotated[bool, typer.Option("--instrumental")] = False,
 ) -> None:
     import torch
 
@@ -92,7 +95,16 @@ def run(
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     video = run_pipeline(
-        audio, lyrics, output, OpenAI(), model, cache_dir, device, image, checkpoint
+        audio,
+        lyrics,
+        output,
+        OpenAI(),
+        model,
+        cache_dir,
+        device,
+        image,
+        checkpoint=checkpoint,
+        instrumental=instrumental,
     )
     print(f"Wrote {video}")
 

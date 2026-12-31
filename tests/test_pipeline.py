@@ -43,7 +43,7 @@ def test_run_pipeline_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         return torch.randn(frames, 28, generator=torch.Generator().manual_seed(0)).log_softmax(-1)
 
     monkeypatch.setattr(
-        align_run, "separate_vocals", lambda audio_path, vocals_path, device: audio_path
+        align_run, "separate_stems", lambda audio, vocals, inst, device: (audio, audio)
     )
     monkeypatch.setattr(align_run, "load_model", lambda device: None)
     monkeypatch.setattr(core, "compute_emissions", fake_emissions)

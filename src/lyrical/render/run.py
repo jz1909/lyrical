@@ -6,6 +6,7 @@ import ffmpeg
 
 from lyrical.background import plain_background
 from lyrical.song.io import load
+from lyrical.stems import stem_paths
 from lyrical.subtitle.ass import HEIGHT, WIDTH, build_ass
 
 FPS = 30
@@ -49,12 +50,23 @@ def encode_video(
     return out_path
 
 
-def run_render(song_path: Path, out_path: Path, image_path: Path | None) -> Path:
+def run_render(
+    song_path: Path,
+    out_path: Path,
+    image_path: Path | None,
+    instrumental: bool = False,
+    cache_dir: Path = Path("data/cache"),
+) -> Path:
 
     doc = load(song_path)
+    audio_path = song_path.parent / doc.audio.path
+    if instrumental:
+        _, audio_path = stem_paths(cache_dir, doc.audio.sha256)
+        if not audio_path.exists():
+            raise FileNotFoundError(f"no instrumental at {audio_path}: run `lyrical align` first")
+
     ass_path = song_path.with_suffix(".ass")
     build_ass(doc).save(str(ass_path))
     image_path = image_path or plain_background(song_path.with_suffix(".bg.png"))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    audio_path = song_path.parent / doc.audio.path
     return encode_video(ass_path, audio_path, image_path, doc.audio.duration_s, out_path)

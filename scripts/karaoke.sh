@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # usage: scripts/karaoke.sh AUDIO LYRICS [IMAGE]
 # writes <audio-name>.json, .ass and .mp4 next to the audio file
+# INSTRUMENTAL=1 renders the instrumental (vocals removed) instead of the original mix
 set -euo pipefail
 
 if [ $# -lt 2 ]; then
@@ -34,7 +35,10 @@ fi
 
 render_args=()
 if [ -n "$image" ]; then
-  render_args=(--image "$image")
+  render_args+=(--image "$image")
+fi
+if [ "${INSTRUMENTAL:-0}" = "1" ]; then
+  render_args+=(--instrumental)
 fi
 
 uv run lyrical ingest "$audio" "$lyrics" -o "$song"

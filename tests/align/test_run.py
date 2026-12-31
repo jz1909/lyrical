@@ -43,24 +43,31 @@ def test_run_align(song: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
     calls = {}
 
-    def fake_separate(audio_path: Path, vocals_path: Path, device: str) -> Path:
+    def fake_separate(
+        audio_path: Path, vocals_path: Path, instrumental_path: Path, device: str
+    ) -> tuple[Path, Path]:
 
-        calls["separate"] = (audio_path, vocals_path)
-        return audio_path
+        calls["separate"] = (audio_path, vocals_path, instrumental_path)
+        return audio_path, audio_path
 
     def fake_emissions(model: object, waveform: torch.Tensor, device: str) -> torch.Tensor:
 
         frames = (waveform.shape[1] - 400) // 320 + 1
         return torch.randn(frames, 28, generator=torch.Generator().manual_seed(0)).log_softmax(-1)
 
-    monkeypatch.setattr(run, "separate_vocals", fake_separate)
+    monkeypatch.setattr(run, "separate_stems", fake_separate)
     monkeypatch.setattr(run, "load_model", lambda device: None)
     monkeypatch.setattr(core, "compute_emissions", fake_emissions)
 
     doc = run_align(song, tmp_path / "cache", "cpu")
 
     sha = doc.audio.sha256
-    assert calls["separate"] == (tmp_path / "song.mp3", tmp_path / "cache" / sha / "vocals.wav")
+    stem_dir = tmp_path / "cache" / sha
+    assert calls["separate"] == (
+        tmp_path / "song.mp3",
+        stem_dir / "vocals.wav",
+        stem_dir / "instrumental.wav",
+    )
     chars = [ch for line in doc.lines for ch in line.chars]
     spans = [(ch.start, ch.end) for ch in chars if ch.start is not None and ch.end is not None]
     assert len(spans) == len(chars)
@@ -83,7 +90,7 @@ def test_run_align_uses_and_records_the_checkpoint(
 ) -> None:
 
     loaded = []
-    monkeypatch.setattr(run, "separate_vocals", lambda audio_path, vocals_path, device: audio_path)
+    monkeypatch.setattr(run, "separate_stems", lambda audio, vocals, inst, device: (audio, audio))
     monkeypatch.setattr(run, "load_model", lambda device: loaded.append("pretrained"))
     monkeypatch.setattr(run, "load_checkpoint", lambda path, device: loaded.append(path))
     monkeypatch.setattr(

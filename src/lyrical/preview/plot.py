@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 
 from lyrical.align.audio import decode_audio
 from lyrical.song.io import load
+from lyrical.stems import stem_paths
 
 SAMPLE_RATE = 16000
 MAX_FREQ = 4000
@@ -19,7 +20,7 @@ def plot_alignment(
 ) -> Path:
 
     doc = load(song_path)
-    vocals = cache_dir / doc.audio.sha256 / "vocals.wav"
+    vocals, _ = stem_paths(cache_dir, doc.audio.sha256)
     source = vocals if vocals.exists() else song_path.parent / doc.audio.path
     audio = decode_audio(source, SAMPLE_RATE, 1)[0]
     segment = audio[int(start_s * SAMPLE_RATE) : int(end_s * SAMPLE_RATE)]
